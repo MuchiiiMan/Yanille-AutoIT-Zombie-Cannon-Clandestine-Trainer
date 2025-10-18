@@ -1,0 +1,235 @@
+#cs
+<< Don't delete this code, it seps. script notes from functions >>
+------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------
+┏━°⌜ 赤い糸 赤い糸  ⌟°°⌜  赤い糸  ⌟°━┓┏━°⌜ 赤い糸  ⌟°°⌜ 赤い糸 ⌟°°⌜ 赤い糸 ⌟°━┓┏━°⌜ 赤い糸 ⌟°°⌜ 赤い糸 赤い糸 赤い糸 ⌟°━┓
+╔════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+											ZOMBIE CRUSHER 9000!
+											v:1.0.0BETA
+											
+Features:
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Loads & Fixes Cannon (Shoots until your cannon balls run out in inventory)
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Shoots Zombies w/ equipped range / magic while simultaneously loading cannon.
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Doesn't stop shooting ZOMBIE until Zombie is dead, and then proceeds to load cannon.
+
+
+Planned Updates:
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Create a special attack function for boosted xp! tracks special until it recovers and FIRES!!
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Tele grab valuable herbs and banks!
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Eat sword fish or rest when health goes below 25%!
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Use Divine/Range/Prayer Pots when in inventory for boosted xp/hr!
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Drink prayer pot when prayer is depleted and turn back on for boosted xp/hr!
+(❁ᴗ͈ˬᴗ͈) ༉‧ ♡* - Create a function that detects when you d/c and log back in.
+
+
+╚══ ❀•°❀°•❀  赤い糸  赤い糸  ⌟°°⌜  赤い糸   ⌟°°⌜ 赤い糸  ⌟°━┓┏━°⌜  赤い糸  ⌟°°⌜  赤い糸  赤い糸  赤い糸  ❀•°❀°•❀ ══╝
+------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------
+ 
+ AutoIt Version: 3.3.16.1
+ Author:         JonnyBaby666
+
+Script Function: Designed to be used in Magic Guild Zombie dungeon in conjunction with your cannon. Loads cannon balls, while simultaneously shooting zombies with equiped bow and picking up rare items then banks.
+
+Script has been updated with color identification algorithm's, typically highlighting the dungeon to create a focus region in conjunction with zooming in enough to color match, typically will be enough to set up the script....some adjustments to pixel ranges, color variations, and sleep times all impact the script running smoothly based on your osrs platform / internet speed.
+
+Set up the cannon base about 2 to 3 tiles away from the zombie cage door to prevent 
+the wizard dialouge box from popping up and freezing the script.
+
+------------------------------------------------------------------------------------------------------------------
+⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾˖°⋆˚🐾
+------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------
+
+Script Editor notes / updates:
+
+	; need to work on making leaf collection script >>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+	>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+	
+	; picking up the irit leaf
+	$pix = PixelSearch(436, 190,1205, 664,0x729A53,3)
+	if Not(@error) then
+		;open magic menu
+		Send ( "{F1}" , 1)
+
+		; right click the herb
+				MouseClick("right", $pix[0], $pix[1],1,3)
+				sleep(Random(200,8000, 1))
+			$iritleaf = True;
+		Else
+		$iritleaf = False;
+	EndIf
+	
+
+	; trying to figure out how to open  hot keymenu Send("{f1 4}") >>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+	>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> 
+
+
+------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------
+⁺˚⋆｡°✩₊✩°｡⋆˚⁺⁺˚⋆｡°✩₊✩°｡⋆˚⁺⁺˚⋆｡°✩₊✩°｡⋆˚⁺⁺˚⋆｡°✩₊✩°｡⋆˚⁺⁺˚⋆｡°✩₊✩°｡⋆˚⁺⁺˚⋆｡°✩⁺˚⋆｡°✩₊✩°｡⋆˚⁺⁺˚⋆｡°✩₊✩°｡⋆˚⁺⁺˚⋆｡°✩₊✩°｡
+------------------------------------------------------------------------------------------------------------------
+<< Don't delete this code, it seps. script notes from functions >> 
+#ce 
+;-----------   Script Start    ------------     Add your code below here    -----------------------------------
+
+;intro message box
+#include <MsgBoxConstants.au3>
+MsgBox($MB_OK, "ZOMBIE CRUSHER 9000", "✩°｡⋆˚⁺BEGIN THE RAPE FEST!!!⁺˚⋆｡°✩") 
+
+;static variables
+HotKeySet('=', "myExit")
+Global $openmagicbox = False;
+Global $attacking = False;
+Global $clickcannon = False;
+; Global $iritleaf = False;
+Global $needrest = False;
+Global $PixeLoc = False;
+
+; begin loop 
+while (1)
+
+; activates window, not sure why i need it but the jew said put it in the script lol
+WinActivate("Old School RuneScape")
+
+			; open magicmenu
+				$magicmenu = PixelSearch(669,255,859,513,0xF2AE92,2)
+					if Not(@error) then				
+						MouseClick("left",864,236,2,3)
+							sleep(Random(100,1000, 1))
+		
+					EndIf
+		
+				; click telegrab button in magic menu
+				$telegrabButton = PixelSearch(669,255,859,513,0xF2AE92,2)
+					if Not(@error) then				
+						MouseClick("left", $telegrabButton[0], $telegrabButton[1],1,3)
+							sleep(Random(100,3000, 1))
+						
+					EndIf	
+			
+				; cast telegrab by using same bone color to right click menu
+				$castTelegrab = PixelSearch(118,52,634,386,0xAF719D,1)
+					if Not(@error) then
+						MouseClick("right", $castTelegrab[0], $castTelegrab[1],1,3)
+							sleep(Random(100,800, 1))
+						
+					EndIf	
+			
+				; select pink highlighted option from runelite important drops
+				$TelegrabItem = PixelSearch(118,52,634,386,0xF308DD,1)	
+					if Not(@error) then
+						MouseClick("left", $TelegrabItem[0], $TelegrabItem[1],1,3)
+							sleep(Random(100,800, 1))
+						
+					EndIf
+			
+		
+			
+					
+	; find the cannon (searches for active light blue cannon color and clicks one time @ a speed of 3)
+	$pix = PixelSearch(118,52,634,386,0x34A18F,2) ; old workin coords (6,259,913,686,0x509175,2)
+		if Not(@error) then
+			; click the cannon
+				MouseClick("left", $pix[0], $pix[1],1,3)
+					sleep(Random(100,2000, 1))
+						$clickcannon = True;
+					Else
+						$clickcannon = False;
+						
+	; repair cannon (if active cannon blue turns dark teal, this script clicks the cannon and waits a few more seconds to allow char. to repair it...it will automatically start firing again) 
+	$pix = PixelSearch(118,52,634,386,0x2A6D5F,3)
+			if Not(@error) then
+				; repair cannon
+					MouseClick("left", $pix[0], $pix[1],1,3)
+						sleep(Random(1500,3000, 1))
+							$clickcannon = True;
+						Else
+							$clickcannon = False;
+			EndIf	
+		EndIf
+					
+				
+	; find a ZOMBIE ( after clicking cannon, locates the color of zombies head, and attacks immediately after loading cannon)
+	$pix = PixelSearch(118,52,634,386,0x8B8B7F,2) 
+			if Not(@error) then
+				; click and attack Zombie
+					MouseClick("left", $pix[0], $pix[1],1,3)
+						sleep(Random(500, 2800, 1))
+							$attacking = True;
+						sleep(Random(100,3000, 1))
+					while($attacking)
+					
+	; are we still attacking the ZOMBIE? ( checks zombie health bar in left hand corner,if it has green health, the mouse will not perform any other action, until it finishes attacking)
+				$isAttacking = PixelSearch(133,78,257,111,0x088B35,1)
+						if Not(@error) then
+							Else
+								$attacking = False;
+						EndIf
+					WEnd
+			EndIf
+	
+	WEnd
+
+#cs 
+------------------------------------------------------------------------------------------------------------------
+
+((((((( temp note edit tag, delete when u come back 9/14/24 430pm))))))
+
+	; are we healthy enough to continue attacking? ( this is where we left off in tutorial @ 26:36 min, we are converting the rest function he discusses into a food eater that searches a pixel variation range for the main purple color in the fish, and selecting it to consume if health is below 25%)
+	
+	$needrest = True;
+	$hpbar = PixelSearch(697,103,441,403,0x850502,1)
+	; Find a pure purple pixel within 5 shades variations of pure sword fish purple
+	If @error Then 
+	$PixeLoc = PixelSearch(673, 325, 897, 629, 0xB778C2, 5)
+
+	
+		If not @error Then
+			MsgBox($MB_SYSTEMMODAL, "", "X and Y are: " & $aCoord[0] & "," & $aCoord[1])
+		
+		EndIf
+	while($needrest)
+	WEnd
+	EndIf
+	
+((((((( temp note edit tag, delete when u come back 9/14/24 430pm))))))
+#ce
+	
+	
+	
+#cs 
+◃───────────────────────────────────────────────────────────────────────────────────────────────────────────────▹^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+◃────────────────────────────────────  more script goes here above  ────────────────────────────────────────────▹
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^◃───────────────────────────────────────────────────────────────────────────────────────────────────────────────▹
+#ce 						
+	
+	
+#cs 
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□□]  40%
+; This is where all the functions go (after the 1st main while loop)↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+◃────────────────────────────────────────────────────────────────────────────────────────────────────────────▹
+◃────────────────────────────────────────────────────────────────────────────────────────────────────────────▹
+#ce
+
+; This is the exit function, it uses the " = " key to stop the script and a pop up appears confirming termination
+Func myExit()
+		MsgBox($MB_OK, "ZOMBIES JUST GOT FUCKED IN THE ASSS!!!!!","TTYL!!! i heart u <3")
+	Exit
+EndFunc
+
+
+
+;◃─────────────────────────────────────────────────────────────────────────────────────────────────────────▹
+; this is a new function being worked on @9/12/2024 4:00pm CT
+
+; in the tutorial example he is making a rest function in gay ass rs3 by right clicking the run option and then left clicking rest (this is a fixed location and only utilizes coords in his example)
+
+; The below function is to open the inventory menu, eat a fish to restore health, and continue firing the cannon....if no food is available, the char will load the cannon while doing funny emotes d:
+
+; however i was drunk and started making a function that basically opens up the emote menu when you're on low health, and repeatedly does zombie dance....it does not work
+
+;◃─────────────────────────────────────────────────────────────────────────────────────────────────────────▹
+
